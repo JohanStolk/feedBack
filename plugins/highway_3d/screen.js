@@ -1063,6 +1063,7 @@
         'TECHNIQUE_MARKER',
         'BOARD_STRING',
         'BOARD_FRET_WIRE',
+        'NOTE_NAME_LABEL',
         'NOTE_FRET_LABEL',
         'ARP_NOTE_FRET_LABEL',
         'CHORD_FRET_LABEL',
@@ -15265,7 +15266,9 @@
                         const nameS = NH * 1.4 * sLbl;
                         nameLbl.scale.set(nameS * aspect, nameS, 1);
                         nameLbl.position.set(x, yo + nameS * 0.6, noteZ + K);
-                        nameLbl.renderOrder = techniqueMarkerRenderOrder;
+                        // Above the strings: at the strike line the name shares
+                        // their depth bucket, and the string would cross it.
+                        nameLbl.renderOrder = renderOrderForLayerAtZ(noteZ, 'NOTE_NAME_LABEL');
                         nameLbl.material.opacity = nameAlpha;
                     }
                 }
@@ -15379,7 +15382,7 @@
                     // Lifted so it sits on the string, like the S / P marks: centred
                     // on the string its lower half went into the board.
                     landLbl.position.set(x, y + landS * 0.55, noteZ + K);
-                    landLbl.renderOrder = renderOrderForLayerAtZ(noteZ, 'TECHNIQUE_MARKER');
+                    landLbl.renderOrder = renderOrderForLayerAtZ(noteZ, 'NOTE_NAME_LABEL');
                     landLbl.material.opacity = landAlpha;
                 }
             }

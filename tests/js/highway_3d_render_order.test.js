@@ -28,6 +28,7 @@
 //   [after board wire layers] note fret labels, above gem symbols and fret wires
 //   [renderOrderForLayerAtZ(0, BOARD_STRING)]    string mesh (drawn over gems but under fret wires)
 //   [renderOrderForLayerAtZ(0, BOARD_FRET_WIRE)] static fret wires (above strings, as on a real guitar)
+//   [renderOrderForLayerAtZ(noteZ, NOTE_NAME_LABEL)] note names and slide-landing names (above strings)
 //   1000             technique labels, ghost-fret overlay
 //
 // Tests are source-level regex checks — no need to load Three.js or a DOM.
@@ -142,6 +143,15 @@ test('string mesh in buildBoard uses the named board-string layer', () => {
     );
     assert.ok(layerIndex('BOARD_STRING') > layerIndex('TECHNIQUE_MARKER'));
     assert.ok(layerIndex('BOARD_STRING') < layerIndex('BOARD_FRET_WIRE'));
+});
+
+test('note names draw above the strings at the strike line', () => {
+    // A landed note's name shares the strings' depth bucket (z = 0); on the
+    // technique-marker layer the string crossed it.
+    assert.ok(layerIndex('NOTE_NAME_LABEL') > layerIndex('BOARD_STRING'));
+    assert.ok(layerIndex('NOTE_NAME_LABEL') > layerIndex('BOARD_FRET_WIRE'));
+    assert.match(src(), /nameLbl\.renderOrder\s*=\s*renderOrderForLayerAtZ\(\s*noteZ\s*,\s*'NOTE_NAME_LABEL'\s*\)/);
+    assert.match(src(), /landLbl\.renderOrder\s*=\s*renderOrderForLayerAtZ\(\s*noteZ\s*,\s*'NOTE_NAME_LABEL'\s*\)/);
 });
 
 test('static fret wires use bowed TubeGeometry + MeshStandardMaterial, named board-fret-wire layer, depthTest+depthWrite false, idle tier FRET_WIRE_IDLE_HEX', () => {
