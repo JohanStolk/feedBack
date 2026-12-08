@@ -15069,7 +15069,10 @@
                         const spBase = y + techniqueYNow + spS * 0.55;
                         const spY = yo > yoStart ? Math.max(spBase, yo + spS * 0.5) : spBase;
                         spLbl.position.set(x, spY, noteZ + K);
-                        spLbl.renderOrder = techniqueMarkerRenderOrder;
+                        // A label, above the strings: arriving at the strike
+                        // line it shares their depth bucket, and on the
+                        // technique-marker layer the string crossed the letter.
+                        spLbl.renderOrder = renderOrderForLayerAtZ(noteZ, 'NOTE_FRET_LABEL');
                         spLbl.material.opacity = spAlpha;
                         // Reserve only the glyph's own height (the sprite canvas has
                         // padding): a taller stack leans sideways in the side-on
