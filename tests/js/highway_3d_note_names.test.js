@@ -177,6 +177,17 @@ test('setting defaults off and is wired like the other per-frame toggles', () =>
     assert.match(src, /noteNamesVisible = _bgReadSetting\(panelKey, 'noteNamesVisible'\)/);
 });
 
+test('after landing the name stays as long as the gem (fast repeated notes)', () => {
+    // The name sits in the technique-label block, which only runs while the
+    // gem is drawn (not past its linger); once landed it is fully visible,
+    // not only while a sustain is held.
+    const block = src.slice(src.indexOf('// ── Note name above the gem'), src.indexOf('// ── Per-note fret connector label'));
+    assert.match(block, /const nameAlpha = dt >= 0 \? Math\.min\(1\.0, \(AHEAD - dt\) \/ 0\.35\) : 1\.0;/);
+    const gate = src.lastIndexOf('if (!effSkipBody && !arpGhostOnlyMode && !_overLinger) {', src.indexOf('// ── Note name above the gem'));
+    assert.ok(gate > 0 && src.indexOf('// ── Technique labels', gate) < src.indexOf('// ── Note name above the gem'),
+        'the name must stay inside the gem-lifetime gate');
+});
+
 test('labels come from a pool that is reset every frame', () => {
     assert.match(src, /pNoteNameLbl = pool\(lblG,/);
     assert.match(src, /pNoteNameLbl\.reset\(\);/);
