@@ -488,3 +488,10 @@ test('static fret wire layer is above string mesh and note symbols', () => {
     assert.match(src(), /fw\.renderOrder\s*=\s*renderOrderForLayerAtZ\(\s*0\s*,\s*'BOARD_FRET_WIRE'\s*\)\s*;/, 'buildBoard fret wire must use BOARD_FRET_WIRE');
     assert.match(src(), /mesh\.renderOrder\s*=\s*renderOrderForLayerAtZ\(\s*0\s*,\s*'BOARD_STRING'\s*\)\s*;/, 'string mesh must use BOARD_STRING');
 });
+
+test('slap / pop letters draw above the strings at the strike line', () => {
+    // Arriving at the strike line the letter shares the strings' depth bucket
+    // (z = 0), so its layer decides: a label layer above BOARD_STRING.
+    assert.ok(layerIndex('NOTE_FRET_LABEL') > layerIndex('BOARD_STRING'));
+    assert.match(src(), /spLbl\.renderOrder\s*=\s*renderOrderForLayerAtZ\(\s*noteZ\s*,\s*'NOTE_FRET_LABEL'\s*\)/);
+});
