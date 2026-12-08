@@ -14268,9 +14268,13 @@
             //     capped by gap to next note (any string) so the gem disappears
             //     when the next note arrives if it comes before the tail runs out.
             //   No sustain: linger from onset, same gap-cap rule.
+            //   Slide (sl / slu): no tail either. The gem has glided to the
+            //   slide's end fret, where nothing is played (a slide-out, or a
+            //   slide whose landing note, if any, takes over at susEnd).
+            //   Lingering there showed a note — and its name — that isn't one.
             let _lingerDeadline;
             if (hasSus) {
-                const extraLinger = Math.max(0, linger - (n.sus || 0));
+                const extraLinger = slideTrailEnd(n) ? 0 : Math.max(0, linger - (n.sus || 0));
                 // _nextAnyT cap only applies to the post-sustain linger tail.
                 // For long sustains (extraLinger = 0) the deadline is exactly
                 // susEnd — notes on other strings must not cut the held sustain

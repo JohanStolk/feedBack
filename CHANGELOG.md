@@ -313,6 +313,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine (`app.js`, `highway.js`, `playSong`, `showScreen`, the capability registry).
 
 ### Fixed
+- **3D highway: a slide's gem no longer lingers at the slide's end fret.** A
+  short slide (a slide-out, or one without a landing note) used to leave its
+  gem — and its note name, with names on — sitting on the end fret for up to
+  0.75 s after the onset, as if a note were played there. It now goes when the
+  slide ends; a slide that lands on a note still hands over to that note.
 - **Count-in follows the song's meter and its pickup measure.** The count-in
   (loop wrap, section practice, and the "Countdown before song" setting) always
   clicked exactly four beats, so a 3/4 song was counted in 4/4, and a song
