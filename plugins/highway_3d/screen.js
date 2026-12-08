@@ -15339,14 +15339,15 @@
                 // ── Note name above the gem (opt-in, single notes only) ────
                 // Sits on top of the technique stack (yo) so it never covers a
                 // bend chevron or H/P triangle. Fades in like the fret label;
-                // stays while a sustain is held. During a slide it names the
-                // fret the gliding gem is over, not the starting fret.
+                // after landing it stays as long as the gem does (this block
+                // only runs while the gem is drawn: held sustain, then the
+                // short linger capped by the next note), so fast repeated
+                // notes keep their name on the landing spot. During a slide it
+                // names the fret the gliding gem is over, not the starting fret.
                 if (noteNamesVisible && !fromChord && _noteNameOpenMidi[s] !== undefined
                     && _noteNameStringOn[s]
                     && (!noteNamesLongOnly || (n.sus || 0) >= noteNamesMinSustain || _noteNameRuns.has(n))) {
-                    const nameAlpha = dt >= 0
-                        ? Math.min(1.0, (AHEAD - dt) / 0.35)
-                        : (sustained ? 1.0 : 0);
+                    const nameAlpha = dt >= 0 ? Math.min(1.0, (AHEAD - dt) / 0.35) : 1.0;
                     if (nameAlpha > 0) {
                         const nameLbl = pNoteNameLbl.get();
                         const nameFret = slideXNow !== 0 ? slideFretNow(n, now, slideSt) : n.f;
