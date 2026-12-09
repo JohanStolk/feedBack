@@ -255,3 +255,43 @@ test('the filter consults the runs, recomputed per chart, not per frame', () => 
     assert.match(src, /\(!noteNamesLongOnly \|\| \(n\.sus \|\| 0\) >= noteNamesMinSustain \|\| _noteNameRuns\.has\(n\)\)/);
     assert.match(src, /bundle\.notes !== _noteNameRunsFor \|\| noteNamesMinSustain !== _noteNameRunsMin/);
 });
+
+// "Strings" filter: labels follow the instrument (guitar / bass) while the
+// slot keys stay core's, so colours and the stored selection are shared.
+const settingsSrc = fs.readFileSync(SETTINGS_HTML, 'utf8').replace(/\r\n/g, '\n');
+const viewsStart = settingsSrc.indexOf('const NN_STRING_VIEWS = {');
+const viewsEnd = settingsSrc.indexOf('\n            };', viewsStart);
+const NN_STRING_VIEWS = new Function(
+    settingsSrc.slice(viewsStart, viewsEnd) + '\n};\nreturn NN_STRING_VIEWS;')();
+const colorsSrc = fs.readFileSync(
+    path.join(__dirname, '..', '..', 'static', 'js', 'highway-colors.js'), 'utf8').replace(/\r\n/g, '\n');
+const kfStart = colorsSrc.indexOf('function _hwcSlotKeysForChart(');
+const keysForChart = new Function(
+    colorsSrc.slice(kfStart, colorsSrc.indexOf('\n}\n', kfStart) + 2) + '\nreturn _hwcSlotKeysForChart;')();
+
+test('guitar view lists every slot, lowest string first', () => {
+    assert.deepEqual(NN_STRING_VIEWS.guitar.map((s) => s.key), keysForChart(8, false));
+    assert.deepEqual(NN_STRING_VIEWS.guitar.map((s) => s.label),
+        ['Low F#', 'Low B', 'Low E', 'A', 'D', 'G', 'B', 'High E']);
+});
+
+test('bass view names the strings of a 4/5/6-string bass by their real pitch', () => {
+    const label = (key) => NN_STRING_VIEWS.bass.find((s) => s.key === key).label;
+    assert.deepEqual(keysForChart(4, true).map(label), ['E', 'A', 'D', 'G']);
+    assert.deepEqual(keysForChart(5, true).map(label), ['Low B', 'E', 'A', 'D', 'G']);
+    // 6-string bass B E A D G C: core puts the high C in the guitar's "B" slot.
+    // That mapping is core's fix #1108; a core without it still maps a 6-string
+    // bass like a guitar with an extra low string, so only check it when present.
+    if (keysForChart(6, true).includes('B')) {
+        assert.deepEqual(keysForChart(6, true).map(label), ['Low B', 'E', 'A', 'D', 'G', 'High C']);
+    }
+    // Guitar-only strings are not offered to bass players.
+    assert.ok(!NN_STRING_VIEWS.bass.some((s) => s.key === 'highE' || s.key === 'low8'));
+});
+
+test('strings view starts on the selected instrument and keeps hidden slots', () => {
+    assert.match(settingsSrc, /workingTuning[\s\S]{0,200}cur\.instrument === 'bass'\) return 'bass'/);
+    assert.match(settingsSrc, /data-h3d-nn-view="guitar"[\s\S]*?data-h3d-nn-view="bass"/);
+    // Ticking a box in the bass view must not drop High E / Low F#.
+    assert.match(settingsSrc, /for \(const k of on\) if \(k && !shown\.has\(k\)\) picked\.push\(k\);/);
+});
