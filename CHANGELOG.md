@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lasts that long), and **per-string
   checkboxes** (e.g. only Low E) using the same named strings and colours as
   Highway String Colors, so they work the same on 4/5-string bass and 6/7/8-string
-  guitar and in alternate tunings. A 6-string bass now uses its real standard
+  guitar and in alternate tunings. The boxes are labelled for guitar or
+  bass (Low B, E, A, D, G, High C), starting on the instrument you have
+  selected. A 6-string bass now uses its real standard
   (B E A D G C) for these names and for the nut's open-string labels, instead
   of guitar pitches.
   Strings a song retunes away from the rest (Drop D's low string) hide their

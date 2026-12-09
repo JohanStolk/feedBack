@@ -720,15 +720,22 @@
                 one note played again and again (a gallop on the same fret) for
                 at least that long: every note in such a run keeps its name.
             </p>
-            <p class="text-xs font-medium text-gray-400">Strings</p>
+            <div class="flex items-center gap-2">
+                <p class="text-xs font-medium text-gray-400">Strings for</p>
+                <div role="group" aria-label="Show the strings of" class="flex gap-1">
+                    <button type="button" data-h3d-nn-view="guitar" aria-pressed="false"
+                            class="px-2 py-1 rounded text-xs bg-dark-600 text-gray-400">Guitar</button>
+                    <button type="button" data-h3d-nn-view="bass" aria-pressed="false"
+                            class="px-2 py-1 rounded text-xs bg-dark-600 text-gray-400">Bass</button>
+                </div>
+            </div>
             <div id="h3d-note-names-strings" class="flex flex-wrap gap-2"></div>
             <p class="text-[10px] text-gray-500">
-                Name only the ticked strings, e.g. just Low E to learn that one
-                first. Colours match your Highway String Colors. Strings are named
-                for standard tuning, so in Drop D the lowest string is still
-                Low E. Low B is the extra low string of a 7-string guitar or
-                5-string bass, Low F# of an 8-string. Strings a song doesn't have
-                are ignored.
+                Name only the ticked strings, e.g. just the lowest E to learn that
+                one first. Colours match your Highway String Colors. Strings are
+                named for standard tuning, so in Drop D the lowest string is still
+                E. Guitar and bass share the boxes: E on bass is Low E on guitar.
+                Strings a song doesn't have are ignored.
             </p>
             <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
                 <input type="checkbox" id="h3d-note-names-hide-retuned"
@@ -1469,19 +1476,45 @@
             if (nnv) nnv.addEventListener('change', syncH3dNoteNamesOptionsUi);
 
             // Per-string checkboxes, one per named string slot of core's
-            // "Highway String Colors" (same names, order and colours), so the
-            // swatch here is the colour of that string on the highway.
-            const NN_FALLBACK_SLOTS = [
-                { key: 'highE', label: 'High E', sub: '1st' }, { key: 'B', label: 'B', sub: '2nd' },
-                { key: 'G', label: 'G', sub: '3rd' }, { key: 'D', label: 'D', sub: '4th' },
-                { key: 'A', label: 'A', sub: '5th' }, { key: 'lowE', label: 'Low E', sub: '6th / lowest' },
-                { key: 'low7', label: 'Low B', sub: '7-string' }, { key: 'low8', label: 'Low F#', sub: '8-string' },
-            ];
+            // "Highway String Colors" (same keys and colours), so the swatch
+            // here is the colour of that string on the highway. The labels
+            // follow the instrument: core names the slots for guitar, so a bass
+            // player would see "Low E" for E, and a 6-string bass's high C sits
+            // in the guitar's "B" slot (core's keysForChart). Lowest string
+            // first, the way tunings are written. Both views share the same
+            // slot keys, so ticking E for bass also ticks Low E for guitar.
+            const NN_STRING_VIEWS = {
+                guitar: [
+                    { key: 'low8', label: 'Low F#', sub: '8-string' },
+                    { key: 'low7', label: 'Low B', sub: '7-string' },
+                    { key: 'lowE', label: 'Low E' }, { key: 'A', label: 'A' },
+                    { key: 'D', label: 'D' }, { key: 'G', label: 'G' },
+                    { key: 'B', label: 'B' }, { key: 'highE', label: 'High E' },
+                ],
+                bass: [
+                    { key: 'low7', label: 'Low B', sub: '5/6-string' },
+                    { key: 'lowE', label: 'E' }, { key: 'A', label: 'A' },
+                    { key: 'D', label: 'D' }, { key: 'G', label: 'G' },
+                    { key: 'B', label: 'High C', sub: '6-string' },
+                ],
+            };
+            // Start on the instrument the player has selected (core's working
+            // tuning knows guitar vs bass); the Guitar/Bass buttons switch the
+            // view without changing that selection.
+            function h3dNnDefaultStringView() {
+                try {
+                    const wt = window.feedBack && window.feedBack.workingTuning;
+                    const cur = wt && typeof wt.get === 'function' ? wt.get() : null;
+                    if (cur && cur.instrument === 'bass') return 'bass';
+                } catch (_) { /* capability absent: guitar names */ }
+                return 'guitar';
+            }
+            let nnStringView = h3dNnDefaultStringView();
             function renderH3dNoteNameStrings() {
                 const box = document.getElementById('h3d-note-names-strings');
                 if (!box) return;
                 const api = window.feedBack && window.feedBack.highwayColors;
-                const slots = (api && Array.isArray(api.slots) && api.slots.length) ? api.slots : NN_FALLBACK_SLOTS;
+                const slots = NN_STRING_VIEWS[nnStringView] || NN_STRING_VIEWS.guitar;
                 let colors = {};
                 try { colors = (api && api.getResolved && api.getResolved()) || {}; } catch (_) { colors = {}; }
                 let enabled = noteNamesStrings;
@@ -1490,29 +1523,57 @@
                     if (typeof live === 'string') enabled = live;
                 } catch (_) { /* storage blocked */ }
                 const on = new Set(String(enabled).split(','));
+                document.querySelectorAll('[data-h3d-nn-view]').forEach((b) => {
+                    const sel = b.dataset.h3dNnView === nnStringView;
+                    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+                    b.classList.toggle('bg-accent', sel);
+                    b.classList.toggle('text-white', sel);
+                    b.classList.toggle('bg-dark-600', !sel);
+                    b.classList.toggle('text-gray-400', !sel);
+                });
                 box.textContent = '';
                 for (const slot of slots) {
                     const lbl = document.createElement('label');
-                    lbl.className = 'flex items-center gap-2 text-xs text-gray-300 cursor-pointer px-2 rounded border border-gray-700 bg-dark-600';
+                    lbl.className = 'flex flex-col items-center cursor-pointer px-2 py-1 rounded border border-gray-700 bg-dark-600';
                     lbl.title = slot.sub ? slot.label + ' (' + slot.sub + ')' : slot.label;
+                    const row = document.createElement('span');
+                    row.className = 'flex items-center gap-2 text-xs text-gray-300';
                     const cb = document.createElement('input');
                     cb.type = 'checkbox';
                     cb.className = 'accent-accent';
                     cb.dataset.slot = slot.key;
                     cb.checked = on.has(slot.key);
                     cb.addEventListener('change', function () {
+                        // Keep the slots this view doesn't show (High E, Low F#
+                        // in the bass view) as they were.
+                        const shown = new Set(slots.map((s) => s.key));
                         const picked = Array.from(box.querySelectorAll('input[data-slot]'))
                             .filter((el) => el.checked).map((el) => el.dataset.slot);
+                        for (const k of on) if (k && !shown.has(k)) picked.push(k);
                         if (window.h3dBgSetNoteNamesStrings) window.h3dBgSetNoteNamesStrings(picked);
+                        renderH3dNoteNameStrings();
                     });
                     const sw = document.createElement('span');
                     sw.setAttribute('aria-hidden', 'true');
                     sw.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:9999px;'
                         + 'background:' + (colors[slot.key] || '#888888');
-                    lbl.append(cb, sw, document.createTextNode(slot.label));
+                    row.append(cb, sw, document.createTextNode(slot.label));
+                    lbl.appendChild(row);
+                    if (slot.sub) {
+                        const sub = document.createElement('span');
+                        sub.className = 'text-[10px] text-gray-500 leading-tight';
+                        sub.textContent = slot.sub;
+                        lbl.appendChild(sub);
+                    }
                     box.appendChild(lbl);
                 }
             }
+            document.querySelectorAll('[data-h3d-nn-view]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    nnStringView = b.dataset.h3dNnView === 'bass' ? 'bass' : 'guitar';
+                    renderH3dNoteNameStrings();
+                });
+            });
             renderH3dNoteNameStrings();
             // Recolour the swatches when the user changes Highway String Colors.
             // One subscription per page, even if this script re-runs.
