@@ -399,6 +399,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gem — and its note name, with names on — sitting on the end fret for up to
   0.75 s after the onset, as if a note were played there. It now goes when the
   slide ends; a slide that lands on a note still hands over to that note.
+- **Every note of an XML-converted chart showed slap and pop.** Rocksmith XML
+  writes `slap="-1"` and `pluck="-1"` on every note to mean "not set", and the
+  chart reader treated any non-zero value as on, so the 3D highway drew an "S"
+  above every note, guitar parts included. Only positive values count now.
+  Packs already converted keep the flags until they are converted again.
 - **Count-in follows the song's meter and its pickup measure.** The count-in
   (loop wrap, section practice, and the "Countdown before song" setting) always
   clicked exactly four beats, so a 3/4 song was counted in 4/4, and a song

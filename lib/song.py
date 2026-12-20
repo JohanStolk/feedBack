@@ -1054,6 +1054,24 @@ def _bool(elem, attr):
     return v is not None and v not in _FALSE_LITERALS
 
 
+def _signed_flag(elem, attr):
+    """Rocksmith's ``slap`` / ``pluck`` are signed ints, not booleans.
+
+    The toolkit writes ``-1`` for "not set" and ``1`` for "on"
+    (``<note ... pluck="-1" slap="-1" />`` on every note), so ``_bool``
+    would turn every note of a converted chart into a slapped and popped
+    one. Numbers count only when positive; anything else falls back to
+    ``_bool``.
+    """
+    v = elem.get(attr)
+    if v is None:
+        return False
+    try:
+        return float(v) > 0
+    except ValueError:
+        return _bool(elem, attr)
+
+
 def _hand_shape_arpeggio_flag(elem) -> bool:
     """charts / EOF may mark arpeggio on ``<handShape>`` (various casings)."""
     for attr in ("arpeggio", "Arpeggio", "arp", "Arp"):
@@ -1118,8 +1136,8 @@ def _parse_note(n) -> Note:
         link_next=_bool(n, "linkNext"),
         tap=_bool(n, "tap"),
         fret_hand_mute=_bool(n, "fretHandMute"),
-        pluck=_bool(n, "pluck"),
-        slap=_bool(n, "slap"),
+        pluck=_signed_flag(n, "pluck"),
+        slap=_signed_flag(n, "slap"),
         right_hand=_int_optional(n, "rightHand", -1),
         pick_direction=_int_optional(n, "pickDirection", -1),
         # Teaching mark (§6.2.2): GP import writes `fretFinger`; strum_group /

@@ -1449,3 +1449,30 @@ def test_arrangement_tempos_round_trip_and_omitted_when_absent():
     arr2 = arrangement_from_wire({"name": "Lead", "tuning": [0] * 6, "capo": 0})
     assert arr2.tempos is None
     assert "tempos" not in arrangement_to_wire(arr2)
+
+
+@pytest.mark.parametrize("value, expected", [
+    (None, False),   # attribute absent
+    ("-1", False),   # Rocksmith toolkit's "not set", on every note
+    ("0", False),
+    ("1", True),
+    ("true", True),
+    ("false", False),
+])
+def test_xml_slap_pluck_minus_one_is_unset(value, expected):
+    """`slap` / `pluck` are signed ints in Rocksmith XML: -1 means off.
+
+    Reading them with the plain boolean rule flagged every note of a
+    converted chart as slap and pop, so the highway drew an "S" on
+    guitar parts.
+    """
+    import xml.etree.ElementTree as ET
+    from song import _parse_note
+
+    el = ET.Element("note", {"time": "1.0", "string": "0", "fret": "3"})
+    if value is not None:
+        el.set("slap", value)
+        el.set("pluck", value)
+    n = _parse_note(el)
+    assert n.slap is expected
+    assert n.pluck is expected
