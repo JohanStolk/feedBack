@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of guitar pitches.
   Strings a song retunes away from the rest (Drop D's low string) hide their
   names by default, since their frets no longer match the familiar names; and
-  while the desktop app's virtual tuning shifts the instrument, names can
+  while the desktop app's Magic Retune shifts the instrument, names can
   follow the fingered standard-tuning notes instead (both options on by default).
 - **Keyboard shortcuts for playback speed.** In the player, `,` slows down and `.`
   speeds up by 10% (with Shift: 20%), and `0` returns to 100%. They follow the speed
