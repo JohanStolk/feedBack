@@ -220,7 +220,7 @@ test('hide-retuned and fingered-name options are wired like the other note-name 
         assert.match(src, new RegExp(`${k} = _bgReadSetting\\(panelKey, '${k}'\\)`));
         assert.match(src, new RegExp(`window\\.h3dBgSetNoteNames${k.slice(9)} = \\(v\\) => _bgWriteGlobal\\('${k}', !!v\\)`));
     }
-    // Fingered names apply only while the desktop's virtual tuning is active,
+    // Fingered names apply only while the desktop's Magic Retune is active,
     // drop the song's offsets, and switch hiding off.
     assert.match(src, /const fingered = noteNamesFingered && _virtualTuningActive\(\);/);
     assert.match(src, /const retuned = noteNamesHideRetuned && !fingered \? _noteNameRetunedStrings\(tuning, nStr\) : null;/);

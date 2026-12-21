@@ -888,7 +888,7 @@
         return offs.map((o) => o !== common);
     }
 
-    // The desktop app's virtual tuning shifts the instrument's
+    // The desktop app's Magic Retune shifts the instrument's
     // input, so the player fingers a standard-tuned instrument while hearing
     // the song's tuning. The desktop publishes window.feedBack.virtualTuning =
     // { active, mode }; a plain property read, cheap enough per frame.
@@ -5013,7 +5013,7 @@
         let noteNamesMinSustain = BG_DEFAULTS.noteNamesMinSustain; // seconds
         let noteNamesStrings = BG_DEFAULTS.noteNamesStrings;       // enabled slot keys (CSV)
         let noteNamesHideRetuned = BG_DEFAULTS.noteNamesHideRetuned; // no names on Drop D's low string etc.
-        let noteNamesFingered = BG_DEFAULTS.noteNamesFingered;     // standard-tuning names under virtual tuning
+        let noteNamesFingered = BG_DEFAULTS.noteNamesFingered;     // standard-tuning names under Magic Retune
         let slideArrowChainPreviewVisible = BG_DEFAULTS.slideArrowChainPreviewVisible; // early neck preview for chained/multi-leg slides
         let _vibrancyIdleOp = 0.4  + 0.6  * BG_DEFAULTS.vibrancy;
         let _vibrancyProjOp = 0.15 + 0.35 * BG_DEFAULTS.vibrancy;
