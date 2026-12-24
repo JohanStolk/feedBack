@@ -2118,6 +2118,32 @@ registerShortcut({
     handler: () => _adjustSongVolume(-1)
 });
 
+// A–B loop from the keyboard, the same as the Loop row's A / B / ✕ buttons.
+// Lowercase only: Shift+A is the 3D highway's own shortcut.
+registerShortcut({
+    key: 'a',
+    description: 'Set loop start (A) here',
+    scope: 'player',
+    modifiers: { ctrl: false, alt: false, meta: false, shift: false },
+    handler: () => setLoopStart()
+});
+
+registerShortcut({
+    key: 'b',
+    description: 'Set loop end (B) here; the loop starts',
+    scope: 'player',
+    modifiers: { ctrl: false, alt: false, meta: false, shift: false },
+    handler: () => setLoopEnd()
+});
+
+registerShortcut({
+    key: 'x',
+    description: 'Clear the loop',
+    scope: 'player',
+    modifiers: { ctrl: false, alt: false, meta: false, shift: false },
+    handler: () => clearLoop()
+});
+
 function previewEditArt(input) {
     if (!input.files || !input.files[0]) return;
     const reader = new FileReader();

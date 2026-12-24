@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Loop keys in the player.** Press **A** to set the loop start, **B** to set the
+  end (the loop starts) and **X** to clear it, like the Loop buttons under
+  Advanced settings. They are listed under **?**.
 - **Profile: rank your best scores by accuracy or points.** "Your best scores" now
   has an Accuracy / Points toggle and shows 10 songs. Points add up per note, so
   that list is led by long songs; Accuracy shows the songs you play best (songs
