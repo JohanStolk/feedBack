@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Loop keys in the player.** Press **A** to set the loop start, **B** to set the
+  end (the loop starts) and **X** to clear it, like the Loop buttons under
+  Advanced settings. They are listed under **?**.
 - **Core reader for source rigs (feedpak 1.18.0).** A pack can declare what a
   MIDI part should sound like by binding a rig; core now reads that binding and
   hands it to the client instead of dropping it. Three parts: the
