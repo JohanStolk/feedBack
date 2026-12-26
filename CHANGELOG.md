@@ -313,6 +313,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine (`app.js`, `highway.js`, `playSong`, `showScreen`, the capability registry).
 
 ### Fixed
+- **A new song opened on Bass for a guitarist.** A default arrangement pinned while
+  playing bass (☆ "Bass") now only applies when bass is the selected instrument
+  (or the song has no guitar part).
 - **Home reopens your instrument's part.** Continue Playing and Jump back in
   no longer reopen a guitar part for a bass player (or the reverse) just
   because it was opened last; they follow Settings' instrument and the

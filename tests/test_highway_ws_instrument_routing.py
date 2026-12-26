@@ -195,6 +195,27 @@ def test_guitar_still_honors_saved_pref(make_client):
     assert idx == 1  # Rhythm, per preference
 
 
+
+def test_guitar_ignores_a_saved_bass_pref(make_client):
+    # A "Bass" pin left over from playing bass must not open a guitarist's new song
+    # on the bass part: fall back as if there were no pin (most notes → Lead).
+    server = make_client(instrument="guitar", default_arrangement="Bass")
+    _write_sloppak(
+        server._get_dlc_dir(), "gtr3",
+        [("lead", "Lead"), ("rhythm", "Rhythm"), ("bass", "Bass")],
+    )
+    with TestClient(server.app) as client:
+        idx = _arr_index(client, "/ws/highway/gtr3.sloppak")
+    assert idx != 2
+
+
+def test_guitar_bass_pref_kept_when_the_song_has_only_bass(make_client):
+    server = make_client(instrument="guitar", default_arrangement="Bass")
+    _write_sloppak(server._get_dlc_dir(), "bassonly", [("bass", "Bass")])
+    with TestClient(server.app) as client:
+        idx = _arr_index(client, "/ws/highway/bassonly.sloppak")
+    assert idx == 0
+
 # ── follow_instrument: Home's Continue Playing / Jump back in ────────────────
 # They reopen the part of the last play record; with follow_instrument=1 the
 # requested part is kept only when it is the selected instrument's (or the song
