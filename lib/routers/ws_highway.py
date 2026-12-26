@@ -352,6 +352,12 @@ async def highway_ws(websocket: WebSocket, filename: str, arrangement: int = -1,
                         if a.name == pref:
                             best = i
                             break
+                # A pin from another instrument (a "Bass" pin while guitar is selected)
+                # must not hand a guitarist the bass part: drop it when it isn't a part
+                # of the selected instrument and the song has one.
+                if best >= 0 and not _part_fits_instrument(song.arrangements, smart_names,
+                                                           best, sel_instrument):
+                    best = -1
         if best < 0:
             # Fallback: most notes
             best = 0

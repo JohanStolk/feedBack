@@ -358,6 +358,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine (`app.js`, `highway.js`, `playSong`, `showScreen`, the capability registry).
 
 ### Fixed
+- **A new song opened on Bass for a guitarist.** A default arrangement pinned while
+  playing bass (☆ "Bass") now only applies when bass is the selected instrument
+  (or the song has no guitar part).
 - **Highway String Colors buttons work again.** Reset to defaults, Save as…,
   Delete, Copy share code, Import and the saved-theme dropdown silently did
   nothing since the string-colour code moved into its own module (#883): the
