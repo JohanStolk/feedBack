@@ -291,3 +291,41 @@ def test_follow_instrument_reroutes_a_guitarists_bass_record(make_client):
     with TestClient(server.app) as client:
         idx = _arr_index(client, "/ws/highway/multi.sloppak?arrangement=1&follow_instrument=1")
     assert idx == 0      # Bass record → a guitar part (Lead)
+
+
+def _write_sloppak_notes(dlc_root, name, arrangements):
+    """Like _write_sloppak, with (id, display-name, note count) triples."""
+    pak = _write_sloppak(dlc_root, name, [(i, n) for i, n, _ in arrangements])
+    for arr_id, _, count in arrangements:
+        notes = [{"t": 1.0 + k * 0.5, "s": 0, "f": 3, "sus": 0.0} for k in range(count)]
+        (pak / "arrangements" / f"{arr_id}.json").write_text(json.dumps(_arr(notes)))
+    return pak
+
+
+def test_guitar_new_song_never_falls_back_to_a_busier_bass_part(make_client):
+    # A new song, no pin: the bass part has the most notes, but a guitarist gets a
+    # guitar part (the busiest of those).
+    server = make_client(instrument="guitar")
+    _write_sloppak_notes(server._get_dlc_dir(), "busybass",
+                         [("bass", "Bass", 50), ("lead", "Lead", 10), ("rhythm", "Rhythm", 20)])
+    with TestClient(server.app) as client:
+        idx = _arr_index(client, "/ws/highway/busybass.sloppak")
+    assert idx == 2
+
+
+def test_guitar_with_a_bass_pin_never_falls_back_to_a_busier_bass_part(make_client):
+    server = make_client(instrument="guitar", default_arrangement="Bass")
+    _write_sloppak_notes(server._get_dlc_dir(), "busybass2",
+                         [("lead", "Lead", 10), ("bass", "Bass", 50)])
+    with TestClient(server.app) as client:
+        idx = _arr_index(client, "/ws/highway/busybass2.sloppak")
+    assert idx == 0
+
+
+def test_guitar_with_empty_guitar_parts_still_gets_a_guitar_part(make_client):
+    server = make_client(instrument="guitar")
+    _write_sloppak_notes(server._get_dlc_dir(), "emptygtr",
+                         [("bass", "Bass", 50), ("lead", "Lead", 0)])
+    with TestClient(server.app) as client:
+        idx = _arr_index(client, "/ws/highway/emptygtr.sloppak")
+    assert idx == 1
