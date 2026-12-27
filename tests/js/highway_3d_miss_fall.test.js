@@ -13,7 +13,7 @@ const path = require('node:path');
 
 const SCREEN_JS = path.join(__dirname, '..', '..', 'plugins', 'highway_3d', 'screen.js');
 const SETTINGS_HTML = path.join(__dirname, '..', '..', 'plugins', 'highway_3d', 'settings.html');
-const src = fs.readFileSync(SCREEN_JS, 'utf8');
+const src = fs.readFileSync(SCREEN_JS, 'utf8').replace(/\r\n/g, '\n');
 
 test('missFall is an off-by-default boolean setting with a setter', () => {
     assert.match(src, /const BG_DEFAULTS = \{[^\n]*\bmissFall: false\b/, 'BG_DEFAULTS.missFall = false');
@@ -23,7 +23,7 @@ test('missFall is an off-by-default boolean setting with a setter', () => {
 });
 
 test('the settings panel has the checkbox, unchecked by default', () => {
-    const html = fs.readFileSync(SETTINGS_HTML, 'utf8');
+    const html = fs.readFileSync(SETTINGS_HTML, 'utf8').replace(/\r\n/g, '\n');
     assert.match(html, /<input type="checkbox" id="h3d-missfall"\s+onchange="window\.h3dBgSetMissFall/);
     assert.match(html, /_setChk\('h3d-missfall',\s*_bgBool\('missFall', false\)\)/);
 });
