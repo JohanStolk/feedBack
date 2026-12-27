@@ -1044,9 +1044,9 @@
     // the outer-loop cull (ndVerdictT0) and the smart drawNote cull below.
     const NOTEDETECT_GEM_VERDICT_WINDOW = 0.75;
     // "Missed notes fall off" (missFall setting): once a scorer marks a gem
-    // missed, it drops off the strike line toward the camera and out of view
-    // over this long (song seconds, so it freezes on pause).
-    const MISS_FALL_SEC = 0.7;
+    // missed, it drops straight down the screen and out of view over this
+    // long (song seconds, so it freezes on pause).
+    const MISS_FALL_SEC = 0.45;
     // chDt threshold past the hit line at which the chord-frame scan
     // gives up on an arpeggio-style frame whose constituents never come
     // in. Must be < NOTEDETECT_GEM_VERDICT_WINDOW (the rim's draw life
@@ -5030,6 +5030,7 @@
         // Kept past the fall so the provider's lingering 'miss' doesn't
         // restart it; a backward seek (start in the future) drops the entry.
         const _missFallStart = new Map();
+        let _missFallV = null;            // scratch Vector3 for the fall
         const _sparkSeen = new Map();     // note-key -> expiry; one burst per hit
         let _juiceLastT = 0;              // frame-dt clock for the juice layer
         let _streakHits = 0, _streakHeat = 0;  // #7 consecutive-hit escalation
@@ -14515,7 +14516,7 @@
             const ghostPastHold = dt <= 0 && dt > -ghostHold
                 && (nxFrame == null || nxFrame.t > n.t - 1e-6);
             const isNextOnString = nextTAligned || ghostPastHold;
-            let y = sY(s);   // let: a missed gem falls (missFall)
+            const y = sY(s);
             const susEnd = n.t + (n.sus || 0);
             const hasSus = n.sus > 0;
             // Nearest event time across ALL strings strictly after this note —
@@ -14637,7 +14638,7 @@
             const slideXNow = (dt < 0 && hasSus && slideSt)
                 ? (_leftyCached ? -1 : 1) * slideOffsetWorldX(n, now, slideSt)
                 : 0;
-            const x = xBase + slideXNow;
+            let x = xBase + slideXNow;   // let: a missed gem falls (missFall)
             const isHarm = n.hm || n.hp;
 
             // Open chord notes: wide default mesh is capped to chord frame width.
@@ -14651,7 +14652,7 @@
             // the unconditional sustain trail all share one declaration.
             // For skipBody=true (slide targets), defaults are safe no-ops.
             const openSlabThickMul = n.f === 0 ? 1.5 : 1;
-            let approachRot = n.f > 0 ? Math.max(0, Math.min(1, dt / AHEAD)) * Math.PI / 2 : 0;
+            const approachRot = n.f > 0 ? Math.max(0, Math.min(1, dt / AHEAD)) * Math.PI / 2 : 0;
             // Ghost preview window: capped to the gap from the previous note
             // on this string so dense passages don't show the preview 0.6 s
             // ahead with no visible gem. Minimum 0.05 s so the ghost isn't
@@ -14786,10 +14787,10 @@
 
             // ── Missed note falls off (missFall) ──────────────────────────
             // The first miss verdict at or past the strike line starts the
-            // fall; from then on the gem stays a miss and drops toward the
-            // camera (+Z) and below the board, tumbling, until it is out
-            // of view. Everything anchored to y / noteZ / approachRot (outline,
-            // core, halo, labels, the ✗ mark) follows.
+            // fall (the same frame the ✗ mark appears); from then on the gem
+            // stays a miss and drops straight down the screen, at speed from
+            // the first frame, until it is out of view. Everything anchored
+            // to x / noteZ (outline, core, halo, labels, the ✗ mark) follows.
             if (_missFall && _fallP < 0 && _ndState === 'miss' && dt <= 0
                     && !_missFallStart.has(_fallKey)) {
                 if (_missFallStart.size > 600) _missFallStart.clear();
@@ -14800,10 +14801,25 @@
                 _ndState = 'miss';
                 _ndGood = false;
                 if (!_ndCs) { _ndCs = 'miss'; _ndCsIsObj = false; }
-                const _fp = _fallP;
-                y -= (y + 40 * K) * _fp * _fp;          // gravity: slow start, then fast
-                noteZ += 110 * K * _fp;                 // toward the camera
-                approachRot += (n.s % 2 ? -1 : 1) * Math.PI * 1.25 * _fp;   // tumble
+                // Project the gem, lower it on screen, and place it where that
+                // view ray meets the gem's own height: it moves straight down
+                // the screen, slides toward the camera above the board (so the
+                // board never hides it) and does not turn.
+                if (cam) {
+                    const _fv = _missFallV || (_missFallV = new T.Vector3());
+                    const _hy = y + techniqueYNow;
+                    _fv.set(x, _hy, noteZ).project(cam);
+                    const _fp = _fallP;
+                    _fv.y -= (_fv.y + 1.3) * (0.6 * _fp + 0.4 * _fp * _fp);
+                    _fv.z = 0.5;
+                    _fv.unproject(cam);
+                    const _cp = cam.position;
+                    const _dy = _fv.y - _cp.y;
+                    if (!(_dy < -1e-9)) return;   // that ray never comes down to the gem: out of view
+                    const _k = (_hy - _cp.y) / _dy;
+                    x = _cp.x + (_fv.x - _cp.x) * _k;
+                    noteZ = _cp.z + (_fv.z - _cp.z) * _k;
+                }
             }
 
             const _showHit = (_ndState === 'miss') ? false

@@ -43,13 +43,17 @@ test('a falling gem is not culled by the linger deadline, and is gone after the 
     assert.match(src, /if \(hasSus && !_overLinger && _fallP < 0 &&/, 'no sustain trail while falling');
 });
 
-test('the fall moves the gem down, toward the camera, and tumbles it', () => {
-    assert.match(src, /let y = sY\(s\);/);
+test('the fall goes straight down the screen, without turning', () => {
+    assert.match(src, /let x = xBase \+ slideXNow;/);
     assert.match(src, /let noteZ = sustained \? 0 : Math\.min\(0, dZ\(dt\)\);/);
+    assert.match(src, /const y = sY\(s\);/, 'height stays: the gem slides above the board');
+    assert.match(src, /const approachRot = n\.f > 0/, 'no tumble');
     const block = src.slice(src.indexOf('if (_fallP >= 0) {\n                _ndState'));
-    assert.ok(block.length > 0, 'fall block present');
-    const body = block.slice(0, 600);
-    assert.match(body, /y -= /);
-    assert.match(body, /noteZ \+= /);
-    assert.match(body, /approachRot \+= /);
+    const body = block.slice(0, 1600);
+    assert.match(body, /\.project\(cam\)/);
+    assert.match(body, /_fv\.y -= \(_fv\.y \+ 1\.3\) \* \(0\.6 \* _fp/, 'moving from the first frame');
+    assert.match(body, /\.unproject\(cam\)/);
+    assert.match(body, /x = _cp\.x \+/);
+    assert.match(body, /noteZ = _cp\.z \+/);
+    assert.doesNotMatch(body, /approachRot \+=|(?<![.\w])y -= /);
 });
