@@ -28,11 +28,15 @@ test('the settings panel has the checkbox, unchecked by default', () => {
     assert.match(html, /_setChk\('h3d-missfall',\s*_bgBool\('missFall', false\)\)/);
 });
 
-test('a miss at or past the strike line starts the fall once', () => {
+test('a miss, or a provisional unheard single note, at or past the line starts the fall once', () => {
     assert.match(
         src,
-        /if \(_missFall && _fallP < 0 && _ndState === 'miss' && dt <= 0\s*&& !_missFallStart\.has\(_fallKey\)\)/,
+        /if \(_missFall && _fallP < 0 && dt <= 0 && !_missFallStart\.has\(_fallKey\)\s*&& \(_ndState === 'miss' \|\| \(!_ndState && _ndUnheardFor\(n, fromChord\)\)\)\)/,
     );
+    assert.match(src, /if \(!_missFall \|\| fromChord \|\| !_ndRawProvider\) return false;/, 'chords wait for the verdict');
+    assert.match(src, /r\.state === 'unheard'/);
+    assert.match(src, /_probeSt !== 'miss'\s*&& !\(!_missFallStart\.has\(_fallKey\) && _ndUnheardFor\(n, fromChord\)\)\) return;/,
+        'the linger cull keeps an unheard note so it can fall');
     assert.match(src, /_missFallStart\.set\(_fallKey, now\)/, 'timed in song seconds (freezes on pause)');
 });
 
@@ -41,6 +45,11 @@ test('a falling gem is not culled by the linger deadline, and is gone after the 
     assert.match(src, /else if \(_fe < MISS_FALL_SEC\) _fallP = _fe \/ MISS_FALL_SEC;\s*else \{[\s\S]{0,200}?return;/);
     assert.match(src, /if \(_fe < 0\) _missFallStart\.delete\(_fallKey\);/, 'a backward seek re-arms the note');
     assert.match(src, /if \(hasSus && !_overLinger && _fallP < 0 &&/, 'no sustain trail while falling');
+});
+
+test('a late hit during the fall pops the note back, and a seek back re-arms it', () => {
+    assert.match(src, /if \(_fallP >= 0 && _ndGood\) \{\s*_missFallStart\.set\(_fallKey, null\);/);
+    assert.match(src, /if \(_f0 === null\) \{\s*if \(dt > 0\) _missFallStart\.delete\(_fallKey\);/);
 });
 
 test('the fall goes straight down the screen, without turning', () => {

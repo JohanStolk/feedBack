@@ -4885,6 +4885,14 @@
         // restart it; a backward seek (start in the future) drops the entry.
         const _missFallStart = new Map();
         let _missFallV = null;            // scratch Vector3 for the fall
+        // missFall: note_detect's provisional 'unheard' for a single note
+        // (chords wait for the verdict: the live detector follows one pitch).
+        const _ndUnheardFor = (n, fromChord) => {
+            if (!_missFall || fromChord || !_ndRawProvider) return false;
+            let r = null;
+            try { r = _ndRawProvider(n, n.t); } catch (e) { r = null; }
+            return !!r && typeof r === 'object' && r.state === 'unheard';
+        };
         const _sparkSeen = new Map();     // note-key -> expiry; one burst per hit
         let _juiceLastT = 0;              // frame-dt clock for the juice layer
         let _streakHits = 0, _streakHeat = 0;  // #7 consecutive-hit escalation
@@ -4998,6 +5006,10 @@
         // emit notedetect:hit/miss events still work via _ndHitMarks.
         let _ndGetNoteState = null;
         let _ndHasProvider = false;  // true iff a note-state provider is registered (feedBack#254)
+        // The raw provider, for its provisional 'unheard' state (no verdict
+        // yet, the live detector didn't hear the note), which core's
+        // getNoteState filters out. Only missFall reads it.
+        let _ndRawProvider = null;
         // Sustain verdict latch — persists a provider's hit/miss verdict for the
         // full duration of a sustained note. Once hitGlowDuration expires the
         // provider stops returning state; the latch re-injects the last verdict
@@ -10967,6 +10979,9 @@
             _ndHasProvider = (bundle && typeof bundle.getNoteStateProvider === 'function')
                 ? bundle.getNoteStateProvider() != null
                 : !!_ndGetNoteState;
+            _ndRawProvider = (bundle && typeof bundle.getNoteStateProvider === 'function')
+                ? bundle.getNoteStateProvider() : null;
+            if (typeof _ndRawProvider !== 'function') _ndRawProvider = null;
 
             const now = smoothNow(bundle);
             const t0 = now - BEHIND;
@@ -14301,7 +14316,9 @@
             let _fallP = -1;   // fall progress 0..1, or -1 = not falling
             if (_missFall && _missFallStart.size) {
                 const _f0 = _missFallStart.get(_fallKey);
-                if (_f0 !== undefined) {
+                if (_f0 === null) {
+                    if (dt > 0) _missFallStart.delete(_fallKey);   // seek back: may fall again
+                } else if (_f0 !== undefined) {
                     const _fe = now - _f0;
                     if (_fe < 0) _missFallStart.delete(_fallKey);
                     else if (_fe < MISS_FALL_SEC) _fallP = _fe / MISS_FALL_SEC;
@@ -14343,7 +14360,8 @@
                 _ndProbed = true;
                 _ndProbedState = _ndProbe;
                 const _probeSt = (_ndProbe && typeof _ndProbe === 'object') ? _ndProbe.state : _ndProbe;
-                if (_probeSt !== 'hit' && _probeSt !== 'active' && _probeSt !== 'miss') return;
+                if (_probeSt !== 'hit' && _probeSt !== 'active' && _probeSt !== 'miss'
+                        && !(!_missFallStart.has(_fallKey) && _ndUnheardFor(n, fromChord))) return;
             }
 
             const sustained = dt < 0 && hasSus && now <= susEnd;
@@ -14529,16 +14547,23 @@
             }
 
             // ── Missed note falls off (missFall) ──────────────────────────
-            // The first miss verdict at or past the strike line starts the
-            // fall (the same frame the ✗ mark appears); from then on the gem
-            // stays a miss and drops straight down the screen, at speed from
-            // the first frame, until it is out of view. Everything anchored
-            // to x / noteZ (outline, core, halo, labels, the ✗ mark) follows.
-            if (_missFall && _fallP < 0 && _ndState === 'miss' && dt <= 0
-                    && !_missFallStart.has(_fallKey)) {
+            // Starts at the strike line on a miss verdict, or earlier on
+            // note_detect's provisional 'unheard' (a single note whose pitch
+            // the live detector hasn't heard ~0.2 s after the line; a
+            // sustain's verdict only comes after its sustain). From then on
+            // the gem is shown as a miss and drops straight down the screen,
+            // at speed from the first frame, until it is out of view. A late
+            // hit verdict during the fall pops it back, lit. Everything
+            // anchored to x / noteZ (outline, core, halo, labels, ✗) follows.
+            if (_missFall && _fallP < 0 && dt <= 0 && !_missFallStart.has(_fallKey)
+                    && (_ndState === 'miss' || (!_ndState && _ndUnheardFor(n, fromChord)))) {
                 if (_missFallStart.size > 600) _missFallStart.clear();
                 _missFallStart.set(_fallKey, now);
                 _fallP = 0;
+            }
+            if (_fallP >= 0 && _ndGood) {
+                _missFallStart.set(_fallKey, null);   // a hit after all: back, lit
+                _fallP = -1;
             }
             if (_fallP >= 0) {
                 _ndState = 'miss';
