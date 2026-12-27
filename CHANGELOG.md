@@ -11,8 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **3D highway: missed notes fall off (option).** Settings → 3D Highway → "Missed
   notes fall off": when note detection marks a note as missed, its gem drops
   straight down off the screen instead of only turning red, so it's
-  clear which notes you missed. Off by default. The fall starts when the miss
-  verdict arrives, shortly after the note crosses the strings.
+  clear which notes you missed. Off by default. A single note falls as soon
+  as note detection hasn't heard it about 0.2 s after the strings (sustained
+  notes too, without waiting for the sustain); chords fall on the miss
+  verdict. A note that is scored as hit after all pops back, lit.
 - **Loop keys in the player.** Press **A** to set the loop start, **B** to set the
   end (the loop starts) and **X** to clear it, like the Loop buttons under
   Advanced settings. They are listed under **?**.
