@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **3D highway: missed notes fall off (option).** Settings → 3D Highway → "Missed
+  notes fall off": when note detection marks a note as missed, its gem drops off
+  the strings toward you and out of view instead of only turning red, so it's
+  clear which notes you missed. Off by default. The fall starts when the miss
+  verdict arrives, shortly after the note crosses the strings.
 - **Core reader for source rigs (feedpak 1.18.0).** A pack can declare what a
   MIDI part should sound like by binding a rig; core now reads that binding and
   hands it to the client instead of dropping it. Three parts: the

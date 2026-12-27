@@ -623,6 +623,16 @@
             </div>
 
             <div class="mt-3 flex items-start justify-between gap-3">
+                <label for="h3d-missfall" class="text-xs font-medium text-gray-400">
+                    Missed notes fall off
+                    <span class="block text-[10px] text-gray-500 font-normal">A note that note detection marks as missed drops off the strings and out of view, so you can see which notes you missed. The miss is known shortly after the note passes the strings.</span>
+                </label>
+                <input type="checkbox" id="h3d-missfall"
+                    onchange="window.h3dBgSetMissFall && window.h3dBgSetMissFall(this.checked)"
+                    class="accent-accent mt-0.5">
+            </div>
+
+            <div class="mt-3 flex items-start justify-between gap-3">
                 <label for="h3d-verdictmarks" class="text-xs font-medium text-gray-400">
                     Accessible verdict marks (✓ / ✗)
                     <span class="block text-[10px] text-gray-500 font-normal">Adds a shape mark to each hit/miss so the result doesn't rely on the green/red colour pair alone.</span>
@@ -1389,6 +1399,7 @@
                 _setChk('h3d-cinematic',    _bgBool('cinematic', true));
                 _setChk('h3d-streakfx',     _bgBool('streakFx', true));
                 _setChk('h3d-verdictmarks', _bgBool('verdictMarks', true));
+                _setChk('h3d-missfall',     _bgBool('missFall', false));
                 _setChk('h3d-bloom',        _bgBool('bloom', true));
                 _setChk('h3d-timingfx',     _bgBool('timingFx', true));
                 const _hf = document.getElementById('h3d-hitfx');
