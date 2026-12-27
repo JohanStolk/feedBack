@@ -1043,6 +1043,10 @@
     // ~0.48 s chord linger lapses before the tint can apply. Drives both
     // the outer-loop cull (ndVerdictT0) and the smart drawNote cull below.
     const NOTEDETECT_GEM_VERDICT_WINDOW = 0.75;
+    // "Missed notes fall off" (missFall setting): once a scorer marks a gem
+    // missed, it drops off the strike line toward the camera and out of view
+    // over this long (song seconds, so it freezes on pause).
+    const MISS_FALL_SEC = 0.7;
     // chDt threshold past the hit line at which the chord-frame scan
     // gives up on an arpeggio-style frame whose constituents never come
     // in. Must be < NOTEDETECT_GEM_VERDICT_WINDOW (the rim's draw life
@@ -2524,7 +2528,7 @@
         return _bgBandsCache;
     }
 
-    const BG_DEFAULTS = { style: 'particles', intensity: 0.5, reactive: true, palette: 'default', bgTheme: 'default', hwTheme: 'default', showFretOnNote: true, fretNumberGhostScope: 'chords', cameraSmoothing: 0.5, zoomSmoothing: 0.5, tiltSmoothing: 0.5, cameraLockLow: false, cameraLockZoom: 0.5, cameraMode: 'lookahead', nutHeadstockVisible: true, tuningLabelsVisible: true, nutColor: '#f5f3f0', headstockColor: '#d4b48a', textSize: 0.5, vibrancy: 0.85, glow: 0.25, customImageDataUrl: '', customImageName: '', customVideoName: '', chordDiagramVisible: true, chordDiagramSize: 0.5, chordDiagramPosition: 'tl', fretColumnMarkerCadence: 1, projectionVisible: true, inlayLabelsVisible: false, sectionLabelsOnHighway: false, sectionHudVisible: false, sectionHudPosition: 'tr', sectionHudSize: 0.5, toneHudVisible: false, toneHudPosition: 'tl', toneHudSize: 0.5, fpsVisible: false, fretDividersVisible: true, slideArrowApproachVisible: true, slideArrowNeckVisible: true, slideArrowChainPreviewVisible: true, noteNamesVisible: false, noteNamesLongOnly: false, noteNamesMinSustain: 0.2, noteNamesStrings: NOTE_NAME_SLOT_KEYS.join(','), noteNamesHideRetuned: true, noteNamesFingered: true, hitFx: 0.7, sparks: true, cinematic: true, verdictMarks: true, timingFx: true, streakFx: true, bloom: true };
+    const BG_DEFAULTS = { style: 'particles', intensity: 0.5, reactive: true, palette: 'default', bgTheme: 'default', hwTheme: 'default', showFretOnNote: true, fretNumberGhostScope: 'chords', cameraSmoothing: 0.5, zoomSmoothing: 0.5, tiltSmoothing: 0.5, cameraLockLow: false, cameraLockZoom: 0.5, cameraMode: 'lookahead', nutHeadstockVisible: true, tuningLabelsVisible: true, nutColor: '#f5f3f0', headstockColor: '#d4b48a', textSize: 0.5, vibrancy: 0.85, glow: 0.25, customImageDataUrl: '', customImageName: '', customVideoName: '', chordDiagramVisible: true, chordDiagramSize: 0.5, chordDiagramPosition: 'tl', fretColumnMarkerCadence: 1, projectionVisible: true, inlayLabelsVisible: false, sectionLabelsOnHighway: false, sectionHudVisible: false, sectionHudPosition: 'tr', sectionHudSize: 0.5, toneHudVisible: false, toneHudPosition: 'tl', toneHudSize: 0.5, fpsVisible: false, fretDividersVisible: true, slideArrowApproachVisible: true, slideArrowNeckVisible: true, slideArrowChainPreviewVisible: true, noteNamesVisible: false, noteNamesLongOnly: false, noteNamesMinSustain: 0.2, noteNamesStrings: NOTE_NAME_SLOT_KEYS.join(','), noteNamesHideRetuned: true, noteNamesFingered: true, hitFx: 0.7, sparks: true, cinematic: true, verdictMarks: true, missFall: false, timingFx: true, streakFx: true, bloom: true };
     // User-selectable, persistable bg styles — must mirror settings.html's
     // VALID_STYLES. 'venue' is deliberately NOT here: it is an internal effective
     // style reached only via _venueSceneOverride (the viz-picker Venue flow), so
@@ -2934,7 +2938,7 @@
     // means (fall back to default rather than silently flipping to
     // false). Add new boolean keys to BG_DEFAULTS and they pick this
     // up via the dispatch below.
-    const _BG_BOOL_KEYS = new Set(['reactive', 'showFretOnNote', 'cameraLockLow', 'inlayLabelsVisible', 'sectionLabelsOnHighway', 'sectionHudVisible', 'nutHeadstockVisible', 'tuningLabelsVisible', 'projectionVisible', 'chordDiagramVisible', 'fpsVisible', 'toneHudVisible', 'fretDividersVisible', 'slideArrowApproachVisible', 'slideArrowNeckVisible', 'slideArrowChainPreviewVisible', 'noteNamesVisible', 'noteNamesLongOnly', 'noteNamesHideRetuned', 'noteNamesFingered', 'sparks', 'cinematic', 'verdictMarks', 'timingFx', 'streakFx', 'bloom']);
+    const _BG_BOOL_KEYS = new Set(['reactive', 'showFretOnNote', 'cameraLockLow', 'inlayLabelsVisible', 'sectionLabelsOnHighway', 'sectionHudVisible', 'nutHeadstockVisible', 'tuningLabelsVisible', 'projectionVisible', 'chordDiagramVisible', 'fpsVisible', 'toneHudVisible', 'fretDividersVisible', 'slideArrowApproachVisible', 'slideArrowNeckVisible', 'slideArrowChainPreviewVisible', 'noteNamesVisible', 'noteNamesLongOnly', 'noteNamesHideRetuned', 'noteNamesFingered', 'sparks', 'cinematic', 'verdictMarks', 'missFall', 'timingFx', 'streakFx', 'bloom']);
     function _bgCoerceBool(val, fallback) {
         if (val === 'true' || val === '1') return true;
         if (val === 'false' || val === '0') return false;
@@ -3092,6 +3096,7 @@
     window.h3dBgSetHitFx        = (v) => _bgWriteGlobal('hitFx', v);
     window.h3dBgSetSparks       = (v) => _bgWriteGlobal('sparks', !!v);
     window.h3dBgSetCinematic    = (v) => _bgWriteGlobal('cinematic', !!v);
+    window.h3dBgSetMissFall     = (v) => _bgWriteGlobal('missFall', !!v);
     window.h3dBgSetVerdictMarks = (v) => _bgWriteGlobal('verdictMarks', !!v);
     window.h3dBgSetTimingFx     = (v) => _bgWriteGlobal('timingFx', !!v);
     window.h3dBgSetStreakFx     = (v) => _bgWriteGlobal('streakFx', !!v);
@@ -5014,12 +5019,17 @@
         let _sparks             = BG_DEFAULTS.sparks;
         let _cinematic          = BG_DEFAULTS.cinematic;
         let _verdictMarks       = BG_DEFAULTS.verdictMarks;
+        let _missFall           = BG_DEFAULTS.missFall;
         let _timingFx           = BG_DEFAULTS.timingFx;
         let _streakFx           = BG_DEFAULTS.streakFx;
         let _bloom              = BG_DEFAULTS.bloom;
         let _composer = null, _bloomPass = null, _bloomLoad = null, _bloomW = 0, _bloomH = 0;
         let _sparkPts = null, _sparkPos = null, _sparkCol = null, _sparkVel = null, _sparkLife = null;
         const _SPARK_N = 256;
+        // missFall: note key (t, s) -> song time the gem started falling.
+        // Kept past the fall so the provider's lingering 'miss' doesn't
+        // restart it; a backward seek (start in the future) drops the entry.
+        const _missFallStart = new Map();
         const _sparkSeen = new Map();     // note-key -> expiry; one burst per hit
         let _juiceLastT = 0;              // frame-dt clock for the juice layer
         let _streakHits = 0, _streakHeat = 0;  // #7 consecutive-hit escalation
@@ -8978,6 +8988,7 @@
             _sparks              = _bgReadSetting(panelKey, 'sparks');
             _cinematic           = _bgReadSetting(panelKey, 'cinematic');
             _verdictMarks        = _bgReadSetting(panelKey, 'verdictMarks');
+            _missFall            = _bgReadSetting(panelKey, 'missFall');
             _timingFx            = _bgReadSetting(panelKey, 'timingFx');
             _streakFx            = _bgReadSetting(panelKey, 'streakFx');
             _bloom               = _bgReadSetting(panelKey, 'bloom');
@@ -14504,7 +14515,7 @@
             const ghostPastHold = dt <= 0 && dt > -ghostHold
                 && (nxFrame == null || nxFrame.t > n.t - 1e-6);
             const isNextOnString = nextTAligned || ghostPastHold;
-            const y = sY(s);
+            let y = sY(s);   // let: a missed gem falls (missFall)
             const susEnd = n.t + (n.sus || 0);
             const hasSus = n.sus > 0;
             // Nearest event time across ALL strings strictly after this note —
@@ -14539,7 +14550,25 @@
                 const _gap = _nextAnyT - n.t;
                 _lingerDeadline = n.t + (_gap < linger ? _gap : linger);
             }
-            const _overLinger = now > _lingerDeadline;
+            // missFall: a missed gem that is falling stays drawn past its
+            // linger deadline (it is the miss feedback); once it has fallen
+            // it is gone, sustain trail included.
+            const _fallKey = Math.round(n.t * 1e4) * 10 + n.s;
+            let _fallP = -1;   // fall progress 0..1, or -1 = not falling
+            if (_missFall && _missFallStart.size) {
+                const _f0 = _missFallStart.get(_fallKey);
+                if (_f0 !== undefined) {
+                    const _fe = now - _f0;
+                    if (_fe < 0) _missFallStart.delete(_fallKey);
+                    else if (_fe < MISS_FALL_SEC) _fallP = _fe / MISS_FALL_SEC;
+                    else {
+                        if (_fe > MISS_FALL_SEC + 3) _missFallStart.delete(_fallKey);
+                        if (hasSus) _susVerdictLatch.delete(_fallKey);
+                        return;
+                    }
+                }
+            }
+            const _overLinger = now > _lingerDeadline && _fallP < 0;
             // For arp-persisted notes past their time: bypass the early exit so
             // the board projection (fretboard ghost + fret labels) keeps rendering
             // until arpBounds.end. The gem/sustain blocks are gated by arpGhostOnlyMode.
@@ -14586,7 +14615,7 @@
             const effSkipBody = skipBody && dt > 0;
             const hasTechniqueVibrato = noteHasVibrato(n);
             const techniqueYNow = sustained ? techniqueYOffsetWorld(n, now) : 0;
-            const noteZ = sustained ? 0 : Math.min(0, dZ(dt));
+            let noteZ = sustained ? 0 : Math.min(0, dZ(dt));   // let: missFall
             // Per-note Z-based renderOrder: far notes get a low value (render
             // first, get overdrawn by close geometry), close notes get a high
             // value (render last, appear on top). RENDER_ORDER_LAYER_STACK decides
@@ -14622,7 +14651,7 @@
             // the unconditional sustain trail all share one declaration.
             // For skipBody=true (slide targets), defaults are safe no-ops.
             const openSlabThickMul = n.f === 0 ? 1.5 : 1;
-            const approachRot = n.f > 0 ? Math.max(0, Math.min(1, dt / AHEAD)) * Math.PI / 2 : 0;
+            let approachRot = n.f > 0 ? Math.max(0, Math.min(1, dt / AHEAD)) * Math.PI / 2 : 0;
             // Ghost preview window: capped to the gap from the previous note
             // on this string so dense passages don't show the preview 0.6 s
             // ahead with no visible gem. Minimum 0.05 s so the ghost isn't
@@ -14753,6 +14782,28 @@
                     }
                 }
                 if (now >= susEnd) _susVerdictLatch.delete(_sk);
+            }
+
+            // ── Missed note falls off (missFall) ──────────────────────────
+            // The first miss verdict at or past the strike line starts the
+            // fall; from then on the gem stays a miss and drops toward the
+            // camera (+Z) and below the board, tumbling, until it is out
+            // of view. Everything anchored to y / noteZ / approachRot (outline,
+            // core, halo, labels, the ✗ mark) follows.
+            if (_missFall && _fallP < 0 && _ndState === 'miss' && dt <= 0
+                    && !_missFallStart.has(_fallKey)) {
+                if (_missFallStart.size > 600) _missFallStart.clear();
+                _missFallStart.set(_fallKey, now);
+                _fallP = 0;
+            }
+            if (_fallP >= 0) {
+                _ndState = 'miss';
+                _ndGood = false;
+                if (!_ndCs) { _ndCs = 'miss'; _ndCsIsObj = false; }
+                const _fp = _fallP;
+                y -= (y + 40 * K) * _fp * _fp;          // gravity: slow start, then fast
+                noteZ += 110 * K * _fp;                 // toward the camera
+                approachRot += (n.s % 2 ? -1 : 1) * Math.PI * 1.25 * _fp;   // tumble
             }
 
             const _showHit = (_ndState === 'miss') ? false
@@ -15023,7 +15074,7 @@
             // sustain trail entirely — fretted constituents already carry
             // the chord's sustains; an extra ribbon under the wide open
             // body looked like clutter. The note BODY still draws above.
-            if (hasSus && !_overLinger && !(fromChord && n.f === 0)) {
+            if (hasSus && !_overLinger && _fallP < 0 && !(fromChord && n.f === 0)) {
                     const susStart = Math.max(n.t, now);
                     const remSus = susEnd - susStart;
                     if (remSus > 0.01) {
