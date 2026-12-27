@@ -316,6 +316,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A new song opened on Bass for a guitarist.** A default arrangement pinned while
   playing bass (☆ "Bass") now only applies when bass is the selected instrument
   (or the song has no guitar part).
+  Without a pin, the part with the most notes is now picked among the selected
+  instrument's parts, so a busier bass part no longer wins either.
 - **Home reopens your instrument's part.** Continue Playing and Jump back in
   no longer reopen a guitar part for a bass player (or the reverse) just
   because it was opened last; they follow Settings' instrument and the

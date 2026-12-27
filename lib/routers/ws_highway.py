@@ -272,6 +272,7 @@ async def highway_ws(websocket: WebSocket, filename: str, arrangement: int = -1,
 
         # Pick arrangement: explicit request > user preference > most notes
         best = -1
+        sel_instrument = ""
         requested = 0 <= arrangement < len(song.arrangements)
         if requested and follow_instrument:
             # Home's Continue Playing / Jump back in reopen the part of the last play
@@ -353,10 +354,15 @@ async def highway_ws(websocket: WebSocket, filename: str, arrangement: int = -1,
                                                            best, sel_instrument):
                     best = -1
         if best < 0:
-            # Fallback: most notes
-            best = 0
+            # Fallback: most notes, among the selected instrument's parts (a guitarist
+            # must not get the bass part just because it has more notes).
+            fits = [i for i in range(len(song.arrangements))
+                    if _part_fits_instrument(song.arrangements, smart_names, i, sel_instrument)]
+            best = fits[0] if fits else 0
             best_count = 0
             for i, a in enumerate(song.arrangements):
+                if i not in fits:
+                    continue
                 c = len(a.notes) + sum(len(ch.notes) for ch in a.chords)
                 if c > best_count:
                     best_count = c
