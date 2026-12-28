@@ -84,3 +84,9 @@ test('marks on a falling gem keep their on-screen size too (bend, H/P, palm mute
     assert.match(src, /_pmMark\.scale\.set\(_sx, NH \* 1\.60 \* _fallLblK, 1\);/, 'palm / fret-hand mute');
     assert.match(src, /harmMark\.scale\.set\(harmScaleX, NH \* 2\.0 \* _fallLblK, 1\);/, 'harmonic');
 });
+
+test('the falling gem itself keeps its on-screen size (body, outline, edges, glow)', () => {
+    for (const part of ['glow', 'outline', 'edges', 'core']) {
+        assert.match(src, new RegExp(`if \\(_fallLblK !== 1\\) ${part}\\.scale\\.multiplyScalar\\(_fallLblK\\);`), part);
+    }
+});
