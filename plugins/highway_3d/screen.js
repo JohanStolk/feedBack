@@ -14779,6 +14779,7 @@
                         } else {
                             glow.scale.set(rimXY * sh.ixy, rimXY * sh.ixy, 2.5 * rimZ * sh.iz);
                         }
+                        if (_fallLblK !== 1) glow.scale.multiplyScalar(_fallLblK);   // falling: keep its on-screen size
                     }
                 }
                 const outline = pNote.get();
@@ -14805,6 +14806,7 @@
                 } else {
                     outline.scale.set(ndRim * rimXY, ndRim * rimXY, 2.8 * rimZ);
                 }
+                if (_fallLblK !== 1) outline.scale.multiplyScalar(_fallLblK);   // falling: keep its on-screen size
 
                 // ── Lateral face fill (top / bottom / left / right only) ─────
                 // Material array: groups 0-3 (±X ±Y) get the verdict colour;
@@ -14825,6 +14827,7 @@
                     } else {
                         edges.scale.set(rimXY * 1.02, rimXY * 1.02, 2.5 * rimZ * 1.02);
                     }
+                    if (_fallLblK !== 1) edges.scale.multiplyScalar(_fallLblK);   // falling: keep its on-screen size
                 }
 
                 // ── Core (filled note body) ───────────────────────────────
@@ -14847,6 +14850,7 @@
                     core.scale.set(rimXY, rimXY, 2.5 * rimZ);
                 }
                 if (_hitPunch !== 1) core.scale.multiplyScalar(_hitPunch);   // #3 hit scale-punch
+                if (_fallLblK !== 1) core.scale.multiplyScalar(_fallLblK);   // falling: keep its on-screen size
                 // Fret digits on fretted (n.f > 0) flying notes deliberately
                 // omitted: the showFretOnNote setting and its UI helper text
                 // promise digits on the fretboard ghost only, never on the
