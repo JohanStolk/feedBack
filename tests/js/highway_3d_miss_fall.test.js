@@ -67,12 +67,11 @@ test('the fall goes straight down the screen, without turning', () => {
     assert.doesNotMatch(body, /approachRot \+=|(?<![.\w])y -= /);
 });
 
-test('a falling gem shows no technique marks (they would grow huge)', () => {
-    for (const cond of [
-        /if \(_fallP < 0 && slideArrowApproachVisible && slideSt/,
-        /if \(_fallP < 0 && _bendPeak > 0\)/,
-        /if \(_fallP < 0 && \(n\.ho \|\| n\.po \|\| n\.tp\)\)/,
-        /if \(_fallP < 0 && \(n\.pm \|\| n\.mt \|\| n\.fhm\)\)/,
-        /if \(_fallP < 0 && \(n\.hm \|\| n\.hp\)\)/,
-    ]) assert.match(src, cond);
+test('labels on a falling gem keep their on-screen size (no blow-up near the camera)', () => {
+    assert.match(src, /let _fallLblK = 1;/);
+    assert.match(src, /const _d0 = -_fv\.set\(x, _hy, noteZ\)\.applyMatrix4\(cam\.matrixWorldInverse\)\.z;\s*_fv\.set\(x, _hy, noteZ\)\.project\(cam\);/,
+        'depth measured before the gem moves');
+    assert.match(src, /noteZ = _cp\.z \+ \(_fv\.z - _cp\.z\) \* _k;[\s\S]{0,400}?_fallLblK = Math\.min\(1, _d1 \/ _d0\);/,
+        'and again after, as a shrink-only ratio');
+    assert.match(src, /const sLbl = LBL_MULT \* distFactor \* _textSizeMul \* _fallLblK;/, 'applied to the label scale');
 });
