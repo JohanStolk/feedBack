@@ -15271,6 +15271,9 @@
             }
 
             if (!effSkipBody && !arpGhostOnlyMode && !_overLinger) {
+                // A falling missed note (_fallP >= 0) shows no marks or name:
+                // the fall slides the gem toward the camera, so world-sized
+                // labels on it would grow very large.
                 // ── Technique labels ──────────────────────────────────────
                 // Label scale = base × LBL_MULT × distFactor (LBL_MULT
                 // declared above, shared with the neck-preview slide arrow).
@@ -15311,7 +15314,7 @@
                 // noteZ+K) and sustained (rides the gem as it glides via
                 // slideXNow, Edit A) — at a constant full opacity, no
                 // fade or grow.
-                if (slideArrowApproachVisible && slideSt && validString(s)) {
+                if (_fallP < 0 && slideArrowApproachVisible && slideSt && validString(s)) {
                     const slideDir = Math.sign(fretMid(slideSt.endFret) - fretMid(n.f)) * (_leftyCached ? -1 : 1);
                     if (slideDir !== 0) {
                         const arrowHex = darkenHex(activePalette[s], 0.55);
@@ -15336,7 +15339,7 @@
                 const _bnvPeak = (Array.isArray(n.bnv) && n.bnv.length)
                     ? n.bnv.reduce((m, p) => Math.max(m, Number(p.v) || 0), 0) : 0;
                 const _bendPeak = Math.max(Number(n.bn) || 0, _bnvPeak);
-                if (_bendPeak > 0) {
+                if (_fallP < 0 && _bendPeak > 0) {
                     // Bend chevron stack — PlaneGeometry mesh so it tilts with
                     // the gem (approachRot). Fixed world size so it perspective-
                     // shrinks naturally without distFactor compensation.
@@ -15352,7 +15355,7 @@
                     // Reserve stack space above the chevron.
                     yo = Math.max(yo, y + techniqueYNow + NH * 2.5);
                 }
-                if (n.ho || n.po || n.tp) {
+                if (_fallP < 0 && (n.ho || n.po || n.tp)) {
                     if (n.ho || n.po) {
                         // Hammer-on / pull-off: ▲/▼ triangle — PlaneGeometry mesh
                         // so it tilts with the gem instead of billboarding.
@@ -15377,7 +15380,7 @@
                 // Slap / pop (bass): a bold "S" / "P" on top of the technique
                 // stack, black with a white outline. Fades in
                 // like the fret label and is gone once the note is hit.
-                if (n.slp || n.plk) {
+                if (_fallP < 0 && (n.slp || n.plk)) {
                     const spAlpha = dt >= 0 ? Math.min(1.0, (AHEAD - dt) / 0.35) : 0;
                     if (spAlpha > 0) {
                         const spLbl = pSlapPopLbl.get();
@@ -15402,7 +15405,7 @@
                     }
                 }
                 // Tremolo label ('~~~') removed — trail shape already conveys it visually.
-                if (n.pm || n.mt || n.fhm) {
+                if (_fallP < 0 && (n.pm || n.mt || n.fhm)) {
                     // Muted notes: pool-based plane with per-note Z-proportional
                     // renderOrder (techniqueMarkerRenderOrder). The previous InstancedMesh
                     // approach used a fixed renderOrder (702/700), which made PM/FH markers from
@@ -15423,7 +15426,7 @@
                 // hm / hp — PlaneGeometry overlay sized like the palm-mute X,
                 // so the symbol only appears on the front face and matches
                 // the palm-mute marker proportions.
-                if (n.hm || n.hp) {
+                if (_fallP < 0 && (n.hm || n.hp)) {
                     const harmSprite = n.hm ? naturalHarmonicMat() : pinchHarmonicMat(activePalette[s]);
                     const harmMark = pTechPlane.get();
                     harmMark.material = _spriteMat2MeshMat(harmMark, harmSprite);
@@ -15443,7 +15446,7 @@
                 // short linger capped by the next note), so fast repeated
                 // notes keep their name on the landing spot. During a slide it
                 // names the fret the gliding gem is over, not the starting fret.
-                if (noteNamesVisible && !fromChord && _noteNameOpenMidi[s] !== undefined
+                if (noteNamesVisible && _fallP < 0 && !fromChord && _noteNameOpenMidi[s] !== undefined
                     && _noteNameStringOn[s]
                     && (!noteNamesLongOnly || (n.sus || 0) >= noteNamesMinSustain || _noteNameRuns.has(n))) {
                     const nameAlpha = dt >= 0 ? Math.min(1.0, (AHEAD - dt) / 0.35) : 1.0;

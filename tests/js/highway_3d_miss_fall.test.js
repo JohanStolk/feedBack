@@ -66,3 +66,15 @@ test('the fall goes straight down the screen, without turning', () => {
     assert.match(body, /noteZ = _cp\.z \+/);
     assert.doesNotMatch(body, /approachRot \+=|(?<![.\w])y -= /);
 });
+
+test('a falling gem shows no note name or technique marks (they would grow huge)', () => {
+    assert.match(src, /if \(noteNamesVisible && _fallP < 0 && !fromChord && _noteNameOpenMidi\[s\] !== undefined/);
+    for (const cond of [
+        /if \(_fallP < 0 && slideArrowApproachVisible && slideSt/,
+        /if \(_fallP < 0 && _bendPeak > 0\)/,
+        /if \(_fallP < 0 && \(n\.ho \|\| n\.po \|\| n\.tp\)\)/,
+        /if \(_fallP < 0 && \(n\.slp \|\| n\.plk\)\)/,
+        /if \(_fallP < 0 && \(n\.pm \|\| n\.mt \|\| n\.fhm\)\)/,
+        /if \(_fallP < 0 && \(n\.hm \|\| n\.hp\)\)/,
+    ]) assert.match(src, cond);
+});

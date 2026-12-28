@@ -195,7 +195,7 @@ test('labels come from a pool that is reset every frame', () => {
 });
 
 test('only single notes get a name (chords keep their chord name)', () => {
-    assert.match(src, /if \(noteNamesVisible && !fromChord && _noteNameOpenMidi\[s\] !== undefined\n/);
+    assert.match(src, /if \(noteNamesVisible (?:&& _fallP < 0 )?&& !fromChord && _noteNameOpenMidi\[s\] !== undefined\n/);
 });
 
 test('settings page has the checkbox and mirrors the default', () => {
