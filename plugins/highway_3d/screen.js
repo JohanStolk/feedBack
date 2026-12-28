@@ -15352,13 +15352,13 @@
                     const bendSm = bendChevronMat(steps, activePalette[s] || 0xffffff);
                     const l = pTechPlane.get();
                     l.material = _spriteMat2MeshMat(l, bendSm);
-                    const cs = NH * 2.4;
+                    const cs = NH * 2.4 * _fallLblK;   // _fallLblK: keeps its size while falling
                     l.scale.set(cs, cs, 1);
-                    l.position.set(x, y + techniqueYNow + NH * 1.1, noteZ + K);
+                    l.position.set(x, y + techniqueYNow + NH * 1.1 * _fallLblK, noteZ + K);
                     l.rotation.z = approachRot;
                     l.renderOrder = techniqueMarkerRenderOrder;
                     // Reserve stack space above the chevron.
-                    yo = Math.max(yo, y + techniqueYNow + NH * 2.5);
+                    yo = Math.max(yo, y + techniqueYNow + NH * 2.5 * _fallLblK);
                 }
                 if (n.ho || n.po || n.tp) {
                     if (n.ho || n.po) {
@@ -15367,12 +15367,12 @@
                         const triSm = triMat(!!n.po, activePalette[s] || 0xffffff);
                         const tri = pTechPlane.get();
                         tri.material = _spriteMat2MeshMat(tri, triSm);
-                        tri.scale.set(NH * 1.8, NH * 1.60, 1);
+                        tri.scale.set(NH * 1.8 * _fallLblK, NH * 1.60 * _fallLblK, 1);
                         tri.position.set(x, y + techniqueYNow, noteZ + K);
                         tri.rotation.z = approachRot;
                         tri.renderOrder = techniqueMarkerRenderOrder;
                         // Reserve stack space above the triangle for stacked labels.
-                        yo = Math.max(yo, y + techniqueYNow + NH * 1.0);
+                        yo = Math.max(yo, y + techniqueYNow + NH * 1.0 * _fallLblK);
                     } else {
                         const chevron = pTapChevron.get();
                         const chevronScale = NH * 0.8 * sLbl;
@@ -15422,8 +15422,8 @@
                     _pmMark.material = _spriteMat2MeshMat(_pmMark, _pmSprite);
                     _pmMark.material.opacity = _showHit ? 1.0 : 0.8;
                     // Arms cover 62.5% of canvas → scale 1/0.625 = 1.60.
-                    const _sx = n.f === 0 ? NW * 1.60 * openWScale : NW * 1.60;
-                    _pmMark.scale.set(_sx, NH * 1.60, 1);
+                    const _sx = (n.f === 0 ? NW * 1.60 * openWScale : NW * 1.60) * _fallLblK;
+                    _pmMark.scale.set(_sx, NH * 1.60 * _fallLblK, 1);
                     _pmMark.position.set(x, y + techniqueYNow, noteZ + K);
                     _pmMark.rotation.z = approachRot;
                     _pmMark.renderOrder = techniqueMarkerRenderOrder;
@@ -15436,8 +15436,8 @@
                     const harmMark = pTechPlane.get();
                     harmMark.material = _spriteMat2MeshMat(harmMark, harmSprite);
                     harmMark.material.opacity = _showHit ? 1.0 : 0.85;
-                    const harmScaleX = n.f === 0 ? NW * 1.90 * openWScale : NW * 1.90;
-                    harmMark.scale.set(harmScaleX, NH * 2.0, 1);
+                    const harmScaleX = (n.f === 0 ? NW * 1.90 * openWScale : NW * 1.90) * _fallLblK;
+                    harmMark.scale.set(harmScaleX, NH * 2.0 * _fallLblK, 1);
                     harmMark.position.set(x, y + techniqueYNow, noteZ + K);
                     harmMark.rotation.z = approachRot;
                     harmMark.renderOrder = techniqueMarkerRenderOrder;
