@@ -75,3 +75,11 @@ test('labels on a falling gem keep their on-screen size (no blow-up near the cam
         'and again after, as a shrink-only ratio');
     assert.match(src, /const sLbl = LBL_MULT \* distFactor \* _textSizeMul \* _fallLblK;/, 'applied to the label scale');
 });
+
+test('marks on a falling gem keep their on-screen size too (bend, H/P, palm mute, harmonic)', () => {
+    assert.match(src, /const cs = NH \* 2\.4 \* _fallLblK;/, 'bend chevrons');
+    assert.match(src, /l\.position\.set\(x, y \+ techniqueYNow \+ NH \* 1\.1 \* _fallLblK, noteZ \+ K\);/, 'bend offset');
+    assert.match(src, /tri\.scale\.set\(NH \* 1\.8 \* _fallLblK, NH \* 1\.60 \* _fallLblK, 1\);/, 'hammer-on / pull-off');
+    assert.match(src, /_pmMark\.scale\.set\(_sx, NH \* 1\.60 \* _fallLblK, 1\);/, 'palm / fret-hand mute');
+    assert.match(src, /harmMark\.scale\.set\(harmScaleX, NH \* 2\.0 \* _fallLblK, 1\);/, 'harmonic');
+});
