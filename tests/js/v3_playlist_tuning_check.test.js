@@ -196,6 +196,20 @@ test("the guitar perspective ignores a song's bass offsets", async () => {
     assert.equal(checker.calls[0].arrangement, 'Lead');
 });
 
+test('the chip names the bass tuning for a bass player, the guitar tuning otherwise', () => {
+    // A song with a B-standard bass part and E-standard guitars: a bass player
+    // must not read "E Standard" next to it.
+    const row = song({
+        tuning_name: 'E Standard', tuning_offsets: '0 0 0 0 0 0',
+        bass_tuning_name: 'B Standard', bass_tuning_offsets: '-5 -5 -5 -5',
+    });
+    assert.equal(loadChecker({ instrument: 'bass' }).rowTuningForCheck(row).name, 'B Standard');
+    assert.equal(loadChecker({ instrument: 'guitar' }).rowTuningForCheck(row).name, 'E Standard');
+    // No bass chart → the song-level tuning, as before.
+    const gtrOnly = song({ tuning_name: 'D Standard', tuning_offsets: '-2 -2 -2 -2 -2 -2' });
+    assert.equal(loadChecker({ instrument: 'bass' }).rowTuningForCheck(gtrOnly).name, 'D Standard');
+});
+
 test('a bass-only chart is scored against bass base pitches', async () => {
     // Otherwise a 4-string bass tuning read as guitar can false-match — the
     // cross-instrument confusion this whole feature exists to undo.

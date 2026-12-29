@@ -78,6 +78,9 @@
             // The selected bass perspective uses bass base pitches. A bass-only
             // fallback row does too; every other fallback is the lead chart.
             isBass: hasBassTuning || !!s.bass_only,
+            // The chip's text must name the tuning the check scored, or a
+            // bass player sees the guitar chart's tuning on a bass-tuned song.
+            name: (hasBassTuning && s.bass_tuning_name) || s.tuning_name,
         };
     }
     // A coverage report says "not covered" BOTH for a real mismatch and for
@@ -237,8 +240,9 @@
         // The chip carries its own tuning so the post-paint check can colour it
         // in place (green = play it now, amber = needs a retune, dimmed ? =
         // couldn't tell) without re-rendering the list.
-        const tuning = s.tuning_name
-            ? '<span data-tuning-chip class="ml-2 text-[0.625rem] bg-fb-mid text-black font-bold px-1.5 py-0.5 rounded-sm" title="' + esc(s.tuning_name) + '">' + esc(s.tuning_name) + '</span>' : '';
+        const tuningName = rowTuningForCheck(s).name;
+        const tuning = tuningName
+            ? '<span data-tuning-chip class="ml-2 text-[0.625rem] bg-fb-mid text-black font-bold px-1.5 py-0.5 rounded-sm" title="' + esc(tuningName) + '">' + esc(tuningName) + '</span>' : '';
         // ── Curated-album slot extras (P6) — mixes/saved emit none of this ──
         // A slot plays its RESOLVED chart (data-play-fn: the pinned file, or
         // the work's current keeper when the pinned file is gone) with its

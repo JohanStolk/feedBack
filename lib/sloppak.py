@@ -1499,6 +1499,28 @@ def _tuning_for_meta(arrangements_manifest: list[dict]) -> list[int]:
     return [0] * 6
 
 
+def _fold_octave_offset(tun: list, entry: dict) -> list:
+    """Fold a whole-octave `centOffset` into the semitone offsets.
+
+    Rocksmith-derived bass charts write a low tuning as strings tuned UP plus
+    an octave down (B standard = +7 on every string with centOffset -1200).
+    Indexed as written, that reads as a bass tuned up a fifth: named "Custom
+    Tuning" and grouped apart from the same tuning written as -5. Only exact
+    multiples of 1200 are folded; a fractional reference offset (A443 is
+    about +11.8 cents) is not a semitone change and is left alone."""
+    try:
+        cents = float(entry.get("centOffset") or 0)
+    except (TypeError, ValueError):
+        return tun
+    if not cents or not math.isfinite(cents) or cents % 1200:
+        return tun
+    octaves = int(cents // 1200)
+    try:
+        return [int(o) + 12 * octaves for o in tun]
+    except (TypeError, ValueError):
+        return tun
+
+
 def _role_tuning_for_meta(arrangements_manifest: list[dict], role: str) -> list[int] | None:
     """Per-ROLE companion to _tuning_for_meta: the tuning of the arrangement
     playing `role` ("bass" / "rhythm"), or None when the pack has no such
@@ -1516,7 +1538,7 @@ def _role_tuning_for_meta(arrangements_manifest: list[dict], role: str) -> list[
             if not (tun and isinstance(tun, list)):
                 continue
             if name == role if match_exact else role in name:
-                return list(tun)
+                return _fold_octave_offset(list(tun), entry)
     return None
 
 

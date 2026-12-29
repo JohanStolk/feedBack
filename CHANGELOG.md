@@ -313,6 +313,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine (`app.js`, `highway.js`, `playSong`, `showScreen`, the capability registry).
 
 ### Fixed
+- **Bass tunings written an octave down are named correctly.** A bass part
+  stored as strings tuned up plus a one-octave-down offset (how Rocksmith writes
+  B standard: +7 with `centOffset` -1200) was indexed as a bass tuned up a
+  fifth and labelled "Custom Tuning". The library now folds whole octaves into
+  the tuning, so it reads "B Standard" and groups with the same tuning written
+  as -5.
+- **Playlist tuning chips follow your instrument.** A bass player saw the
+  guitar chart's tuning next to each song; the chip now names the bass part's
+  tuning, the same one its colour check already used.
 - **Count-in follows the song's meter and its pickup measure.** The count-in
   (loop wrap, section practice, and the "Countdown before song" setting) always
   clicked exactly four beats, so a 3/4 song was counted in 4/4, and a song

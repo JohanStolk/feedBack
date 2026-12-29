@@ -89,6 +89,27 @@ def test_rhythm_offsets_are_not_truncated(tmp_path):
     assert meta["rhythm_tuning_offsets"] == "-2 -2 -2 -2 -2 -2 -2"
 
 
+def test_octave_down_bass_is_named_by_the_pitches_it_plays(tmp_path):
+    """Rocksmith writes B-standard bass as +7 on every string plus an octave
+    down (centOffset -1200). The index must read that as -5 (B Standard), not
+    as a bass tuned up a fifth ("Custom Tuning")."""
+    d = _pack(tmp_path, "lowb.sloppak", [
+        {"name": "Lead", "tuning": [0] * 6},
+        {"name": "Bass", "tuning": [7] * 6, "centOffset": -1200.0},
+    ])
+    meta = _extract_meta_for_file(d)
+    assert meta["tuning_name"] == "E Standard"
+    assert meta["bass_tuning_name"] == "B Standard"
+    assert meta["bass_tuning_offsets"] == "-5 -5 -5 -5"
+
+
+def test_fractional_cent_offset_is_not_a_tuning_change(tmp_path):
+    d = _pack(tmp_path, "a443.sloppak", [
+        {"name": "Bass", "tuning": [-2] * 6, "centOffset": 11.8},
+    ])
+    assert _extract_meta_for_file(d)["bass_tuning_name"] == "D Standard"
+
+
 def test_no_rhythm_arrangement_leaves_the_columns_empty(tmp_path):
     d = _pack(tmp_path, "leadonly.sloppak", [{"name": "Lead", "tuning": [0] * 6}])
     meta = _extract_meta_for_file(d)
